@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Boost Socials</title>
+<style>
+  :root{--bg:#0a0a0a;--card:#1a1a1a;--text:#fff;--green:#00b140;--warning-bg:#331100;--warning-text:#ffb347;}
+  body.light{--bg:#f5f5f5;--card:#fff;--text:#111;--green:#00b140;--warning-bg:#fff3cd;--warning-text:#856404;}
+  body{background:var(--bg);color:var(--text);font-family:Arial;margin:0;padding-bottom:80px;transition:0.3s}
+.header{background:var(--green);padding:12px;text-align:center;font-weight:bold;font-size:14px;color:#000}
+.header a{color:#000;text-decoration:underline;font-weight:bold}
+.tabs{display:flex;overflow-x:auto;background:var(--card);position:sticky;top:0;z-index:10}
+.tab{padding:12px 16px;cursor:pointer;white-space:nowrap;font-size:14px;color:var(--text)}
+.tab.active{background:var(--green);color:#000;font-weight:bold}
+.warning{background:var(--warning-bg);color:var(--warning-text);padding:10px;margin:10px;border-radius:8px;font-size:12px;line-height:1.5}
+.service{background:var(--card);margin:10px;padding:15px;border-radius:8px}
+.service b{font-size:16px}
+.price{color:var(--green);margin:5px 0;font-weight:bold}
+.btn{background:var(--green);color:#000;border:none;padding:12px 15px;border-radius:6px;font-weight:bold;width:100%;cursor:pointer;font-size:15px}
+.support{position:fixed;bottom:10px;right:10px;background:#25D366;color:#fff;padding:10px 15px;border-radius:20px;text-decoration:none;font-weight:bold}
+.theme-btn{position:fixed;bottom:10px;left:10px;background:var(--card);color:var(--text);padding:10px 12px;border-radius:20px;border:1px solid var(--green);font-size:18px;cursor:pointer}
+.modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.8);justify-content:center;align-items:center;z-index:99}
+.modal-content{background:var(--card);padding:20px;border-radius:10px;width:90%;max-height:80%;overflow-y:auto}
+.modal input{width:95%;padding:12px;margin:8px 0;background:var(--bg);border:1px solid #444;color:var(--text);border-radius:5px;font-size:14px}
+.orders{padding:10px}
+.order-item{background:var(--card);padding:10px;margin:8px 0;border-radius:8px;font-size:13px}
+.status{float:right;padding:3px 8px;border-radius:5px;font-size:11px}
+.pending{background:#ff9800;color:#000}
+.instructions-list{font-size:13px;line-height:1.6;text-align:left}
+</style>
+</head>
+<body>
+
+<div class="header">
+  🚀 Fast Delivery | 💯 Reliable | 📩 DM: <a href="https://wa.me/2349017314517" target="_blank">901 731 4517</a><br>
+  MINIMUM: 50 UNITS | PAY AFTER ORDER
+</div>
+
+<div class="tabs" id="tabs"></div>
+<div id="content"></div>
+
+<a href="https://wa.me/2349017314517" class="support" target="_blank">Chat Support</a>
+<button class="theme-btn" onclick="toggleTheme()">☀️</button>
+
+<div class="modal" id="orderModal">
+  <div class="modal-content">
+    <h3 id="modalTitle">Place Order</h3>
+    <div id="instructionsBox" class="warning"></div>
+    <input type="text" id="linkInput" placeholder="Paste Link/Username">
+    <input type="number" id="qtyInput" placeholder="Quantity. Min 50" min="50">
+    <p style="font-size:18px">Total: <b style="color:var(--green)">₦<span id="totalPrice">0</span></b></p>
+    <button class="btn" onclick="placeOrder()">Confirm Order</button>
+    <button class="btn" style="background:#555;margin-top:8px" onclick="closeModal()">Cancel</button>
+  </div>
+</div>
+
+<script>
+function toggleTheme(){
+  document.body.classList.toggle('light');
+  const isLight = document.body.classList.contains('light');
+  localStorage.setItem('theme', isLight? 'light' : 'dark');
+  document.querySelector('.theme-btn').innerText = isLight? '🌙' : '☀️';
+}
+if(localStorage.getItem('theme') === 'light'){
+  document.body.classList.add('light');
+  document.querySelector('.theme-btn').innerText = '🌙';
+} else {
+  document.querySelector('.theme-btn').innerText = '☀️';
+}
+
+const platformInstructions = {
+  "Facebook": `<b>Facebook Instructions:</b><ul class="instructions-list"><li>Submit direct link to your Facebook page or post.</li><li>Ensure the post has NOT been used for previous promotion.</li></ul>`,
+  "X / Twitter": `<b>X / Twitter Instructions:</b><ul class="instructions-list"><li>Submit direct page or post link only.</li><li>For better retention: Start 10-20 followers, add 10 every 20 minutes.</li></ul>`,
+  "Telegram": `<b>Telegram Instructions:</b><ul class="instructions-list"><li>Submit direct Telegram channel/group link only.</li><li>Ensure channel/post was NOT submitted previously.</li></ul>`,
+  "WhatsApp": `<b>WhatsApp Instructions:</b><ul class="instructions-list"><li>We deliver REAL Nigerian numbers only.</li><li>Submit direct channel/group/contact link.</li></ul>`,
+  "TikTok": `<b>TikTok Instructions:</b><ul class="instructions-list"><li>Submit direct TikTok profile or video link.</li><li>Account must be public for delivery.</li></ul>`,
+  "Others": `<b>Others: Instagram / Quora / Threads / Snapchat</b><ul class="instructions-list"><li>Submit direct post link or question link.</li><li>Don't submit content already promoted before.</li></ul>`
+};
+
+const services = {
+  "Facebook": [{name: "Page Followers", price: 30},{name: "Post Likes", price: 18},{name: "Post Comments", price: 25},{name: "Post Shares", price: 22}],
+  "X / Twitter": [{name: "Followers", price: 25},{name: "Views", price: 15},{name: "Likes", price: 18},{name: "Repost", price: 20},{name: "Comments", price: 20}],
+  "Telegram": [{name: "Channel Members", price: 40},{name: "Group Members", price: 40},{name: "Post Views", price: 12},{name: "Post Reactions", price: 15},{name: "Poll Votes", price: 18},{name: "Bot Members", price: 65}],
+  "WhatsApp": [{name: "Channel Follow", price: 35},{name: "Group Members", price: 35},{name: "Status Views", price: 20}],
+  "TikTok": [{name: "Followers", price: 28},{name: "Video Views", price: 10},{name: "Video Likes", price: 15},{name: "Video Comments", price: 22}],
+  "Others": [{name: "Instagram Followers", price: 32},{name: "Instagram Likes", price: 16},{name: "App Download", price: 170},{name: "Quora Upvotes", price: 20}]
+};
+
+let orders = localStorage.getItem('orders')? JSON.parse(localStorage.getItem('orders')) : [];
+let currentService = {};
+
+const tabsDiv = document.getElementById('tabs');
+Object.keys(services).forEach((platform, i) => {
+  tabsDiv.innerHTML += `<div class="tab ${i===0?'active':''}" onclick="showTab('${platform}', this)">${platform}</div>`;
+});
+showTab(Object.keys(services)[0], tabsDiv.children[0]);
+
+function showTab(platform, el){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+
+  let html = platformInstructions[platform];
+  services[platform].forEach(s=>{
+    html += `<div class="service"><b>${s.name}</b><div class="price">₦${s.price} per 1 unit</div><button class="btn" onclick='openOrder("${platform}", "${s.name}", ${s.price})'>Order Now</button></div>`;
+  });
+  html += `<div class="orders"><h3>Your Orders</h3>` + orders.filter(o=>o.platform===platform).map(o=>`<div class="order-item">${o.service} - ${o.qty} pcs <span class="status pending">${o.status}</span><br>₦${o.total.toLocaleString()} | ${new Date(o.date).toLocaleString()}</div>`).join('') + `</div>`;
+  document.getElementById('content').innerHTML = html;
+}
+
+function openOrder(platform, name, price){
+  currentService = {platform, name, price};
+  document.getElementById('modalTitle').innerText = `Order: ${name}`;
+  document.getElementById('instructionsBox').innerHTML = platformInstructions[platform];
+  document.getElementById('orderModal').style.display = 'flex';
+  document.getElementById('qtyInput').oninput = updateTotal;
+}
+
+function updateTotal(){
+  const qty = document.getElementById('qtyInput').value || 0;
+  const total = currentService.price * qty;
+  document.getElementById('totalPrice').innerText = total.toLocaleString();
+}
+
+function placeOrder(){
+  const link = document.getElementById('linkInput').value;
+  const qty = parseInt(document.getElementById('qtyInput').value);
+  const total = currentService.price * qty;
+
+  if(qty < 50) return alert('Minimum 50 units');
+  if(!link) return alert('Enter link');
+
+  const orderData = {platform: currentService.platform, service: currentService.name, link, qty, total, status: 'Pending', date: new Date()};
+  orders.push(orderData);
+  localStorage.setItem('orders', JSON.stringify(orders));
+
+  closeModal();
+  showTab(currentService.platform, document.querySelector('.tab.active'));
+
+  // THIS SENDS THEM TO YOUR WHATSAPP WITH PRICE
+  const message = `*NEW ORDER - BOOST SOCIALS*%0A%0A
+*Platform:* ${orderData.platform}%0A
+*Service:* ${orderData.service}%0A
+*Link:* ${orderData.link}%0A
+*Quantity:* ${orderData.qty}%0A
+*TOTAL PRICE:* ₦${orderData.total.toLocaleString()}%0A%0A
+I want to pay and start this order.`;
+
+  window.open(`https://wa.me/2349017314517?text=${message}`, '_blank');
+}
+
+function closeModal(){
+  document.getElementById('orderModal').style.display = 'none';
+  document.getElementById('linkInput').value = '';
+  document.getElementById('qtyInput').value = '';
+}
+</script>
+</body>
+</html>
